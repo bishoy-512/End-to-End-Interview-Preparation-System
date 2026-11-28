@@ -122,3 +122,19 @@ class RealLearning:
         )
         return {"text": text, "recommended_topics": weak}
 
+
+
+class RealEvaluation:
+    """Adapter implementing the existing EvaluationAgent protocol."""
+
+    def __init__(self, generate=None, retrieve_context=None):
+        from evaluation_agent.evaluator import Evaluator
+        from .llm_interview import _default_generate
+
+        self._evaluator = Evaluator(
+            generate or _default_generate,
+            retrieve_context or retrieve_interview_context,
+        )
+
+    def evaluate(self, question: dict[str, Any], answer: str) -> dict[str, Any]:
+        return self._evaluator.evaluate(question, answer)

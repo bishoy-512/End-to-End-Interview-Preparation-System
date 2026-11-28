@@ -8,6 +8,8 @@ from typing import Any, Callable
 
 from langgraph.types import interrupt
 
+from evaluation_agent.aggregation import aggregate_skill_scores
+
 from .agents import AgentSet
 from .state import SCORE_MAX, WEAK_SKILL_THRESHOLD, InterviewState
 
@@ -73,38 +75,6 @@ def _main_question_count(history: list[dict]) -> int:
         for item in history
         if item["question"].get("question_type", "main") == "main"
     )
-def aggregate_skill_scores(history: list[dict]) -> dict[str, dict]:
-    per_skill: dict[str, list[float]] = {}
-
-    for item in history:
-        question = item["question"]
-
-        if question.get("question_type", "main") != "main":
-            continue
-
-        skill = question["skill"]
-        per_skill.setdefault(skill, [])
-
-        score = (item.get("evaluation") or {}).get("score")
-
-        if score is not None:
-            per_skill[skill].append(float(score))
-
-    out = {}
-
-    for skill, scores in per_skill.items():
-        avg = sum(scores) / len(scores) if scores else 0.0
-
-        out[skill] = {
-            "avg": round(avg, 2),
-            "count": len(scores),
-            "scores": scores,
-            "weak": avg < WEAK_SKILL_THRESHOLD,
-        }
-
-    return out
-
-
 def _fallback_learning(skill_scores: dict) -> dict:
     weak = [s for s, v in skill_scores.items() if v["weak"]]
     text = ("Focus on these skills first: " + ", ".join(weak)) if weak else \
