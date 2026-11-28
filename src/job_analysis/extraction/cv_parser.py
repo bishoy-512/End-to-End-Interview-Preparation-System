@@ -5,14 +5,7 @@ import pymupdf
 from docx import Document
 
 from schemas.candidate import CandidateProfile
-from services.groq_client import generate_structured_output
-
-
-PROMPT_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "prompts"
-    / "cv_extraction.txt"
-)
+from services.groq_client import generate_structured_output, load_shared_prompt
 
 
 # --------------------------------------------------
@@ -117,13 +110,7 @@ def extract_cv_text(file_path: str | Path) -> str:
 # --------------------------------------------------
 
 def load_prompt() -> str:
-
-    if not PROMPT_PATH.exists():
-        raise FileNotFoundError(
-            f"CV extraction prompt not found: {PROMPT_PATH}"
-        )
-
-    return PROMPT_PATH.read_text(encoding="utf-8")
+    return load_shared_prompt("cv_extraction")
 
 
 # --------------------------------------------------

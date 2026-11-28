@@ -2,17 +2,10 @@ from __future__ import annotations
 import re 
 from typing import Any, Callable
 
+from llm import generate as generate_structured, load_prompt
+
 from .mocks import select_next
 
-SYSTEM_PROMPT = (
-    "You are a technical interviewer. Write exactly ONE interview question. "
-    "Match the requested skill and difficulty (easy = definitions/basics, "
-    "medium = practical application, hard = design/trade-offs/edge cases). "
-    "Do not repeat or rephrase any previous question. Do not include the answer."
-    "Use the provided Knowledge Base Context when relevant. "
-    "Keep the question focused on the requested skill and difficulty. "
-    
-)
 
 def _normalize_question(text: str) -> str:
     """Normalize question text to make duplicate comparison easier."""
@@ -36,12 +29,7 @@ def _is_duplicate(new_question: str, history: list[dict]) -> bool:
 
 
 def _default_generate(system_prompt: str, user_prompt: str, schema):
-    from .real import JOB_ANALYSIS_DIR, _add_to_path  
-
-    _add_to_path(JOB_ANALYSIS_DIR)
-    from services.groq_client import generate_structured_output
-
-    return generate_structured_output(system_prompt, user_prompt, schema)
+    return generate_structured(user_prompt, schema, system_prompt=system_prompt)
 
 
 class LLMInterview:
@@ -88,7 +76,7 @@ class LLMInterview:
             "Return JSON with a single field: text."
         )
         for _ in range(3):
-            out = self._generate(SYSTEM_PROMPT, prompt, GeneratedQuestion)
+            out = self._generate(load_prompt("interview_question"), prompt, GeneratedQuestion)
             question_text = out.text.strip()
 
             if not _is_duplicate(question_text, history):
@@ -130,20 +118,15 @@ class LLMInterview:
             f"Original question: {question['text']}\n"
             f"Candidate answer: {answer}\n"
             f"Missing points: {missing_points}\n"
+            f"Previous questions: {[item['question']['text'] for item in history]}\n"
             "Generate exactly ONE focused follow-up question that explores "
             "one of the missing points. Do not repeat the original question "
             "or any previous question. Return JSON with a single field: text."
         )
 
-        follow_up_system_prompt = (
-            "You are a technical interviewer. Generate one concise, "
-            "relevant follow-up question based on the candidate's answer "
-            "and missing knowledge points. Do not provide the answer."
-        )
-
         for _ in range(3):
             out = self._generate(
-                follow_up_system_prompt,
+                load_prompt("interview_follow_up"),
                 prompt,
                 GeneratedQuestion,
             )

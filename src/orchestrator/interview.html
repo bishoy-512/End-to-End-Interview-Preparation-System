@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Interview Practice</title>
+  <style>
+    :root {
+      font: 16px/1.55 system-ui, sans-serif;
+      color: #19382f;
+      background: #f4f4ec;
+      --ink: #19382f;
+      --muted: #53665e;
+      --line: #d8dfd7;
+      --accent: #186348;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    header, main { width: min(100% - 2rem, 66rem); margin-inline: auto; }
+    header { padding: 1.5rem 0; border-bottom: 1px solid var(--line); font-weight: 750; }
+    main { margin-block: clamp(2rem, 6vw, 5rem); }
+    h1, h2, h3, p { margin: 0; }
+    h1 { max-width: 16ch; font: 500 clamp(2.6rem, 6vw, 4.75rem)/0.98 Georgia, serif; letter-spacing: -.055em; }
+    h2 { font: 500 clamp(1.65rem, 4vw, 2.5rem)/1.12 Georgia, serif; }
+    h3 { font-size: 1rem; }
+    p { color: var(--muted); }
+    .intro { margin: 1rem 0 1.8rem; }
+    .panel { background: #fffefa; padding: clamp(1.25rem, 4vw, 2.5rem); border: 1px solid var(--line); border-radius: 1rem; }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    label { display: block; font-weight: 700; margin-bottom: .4rem; }
+    textarea, input[type=file] { width: 100%; font: inherit; color: inherit; border: 1px solid var(--line); border-radius: .5rem; padding: .75rem; background: #fff; }
+    textarea { display: block; min-height: 8rem; resize: vertical; }
+    input[type=file] { padding: .6rem; }
+    .file-label { margin-top: .8rem; font-size: .9rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+    button { font: inherit; font-weight: 650; cursor: pointer; color: white; background: var(--accent); border: 1px solid transparent; border-radius: .5rem; min-height: 2.75rem; padding: .55rem 1rem; }
+    button.secondary { color: var(--ink); background: transparent; border-color: var(--line); }
+    button:disabled { opacity: .6; cursor: wait; }
+    button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    progress { width: 100%; accent-color: var(--accent); margin: .4rem 0 1.25rem; }
+    .question-label { font-weight: 700; margin-bottom: .55rem; }
+    #answer-form { margin-top: 1.5rem; }
+    #message { margin: .75rem 0; min-height: 1.5rem; }
+    #message.error { color: #963625; }
+    #report-summary, .report-section { margin-top: 1rem; }
+    .report-section { border-top: 1px solid var(--line); padding-top: 1rem; }
+    .report-section p { margin-top: .4rem; }
+    ul { margin: .4rem 0 0; padding-inline-start: 1.25rem; }
+    table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
+    th, td { text-align: left; padding: .45rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    td:last-child, th:last-child { text-align: right; }
+    .roadmap { white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (max-width: 40rem) { .columns { grid-template-columns: 1fr; gap: 1rem; } }
+  </style>
+</head>
+<body>
+  <header>Interview Practice</header>
+  <main>
+    <h1>Practice for your next interview.</h1>
+    <p class="intro">Use your CV and a job description to start a mock interview.</p>
+    <p id="message" role="status" aria-live="polite"></p>
+
+    <form id="setup" class="panel">
+      <div class="columns">
+        <div>
+          <label for="job">Job description</label>
+          <textarea id="job" required placeholder="Paste the job posting"></textarea>
+        </div>
+        <div>
+          <label for="cv">CV text</label>
+          <textarea id="cv" placeholder="Paste your CV or upload a file below"></textarea>
+          <label class="file-label" for="cv-file">Or upload a PDF or DOCX</label>
+          <input type="file" id="cv-file" accept=".pdf,.docx">
+        </div>
+      </div>
+      <div class="actions"><button type="submit">Start interview</button></div>
+    </form>
+
+    <section id="interview" class="panel" aria-labelledby="question" hidden>
+      <p id="progress-label"></p>
+      <progress id="progress" aria-label="Interview progress"></progress>
+      <p id="question-label" class="question-label"></p>
+      <h2 id="question" tabindex="-1"></h2>
+      <form id="answer-form">
+        <label for="answer">Your answer</label>
+        <textarea id="answer" required></textarea>
+        <div class="actions">
+          <button type="submit">Submit answer</button>
+          <button type="button" class="secondary" id="finish">Finish interview</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="results" class="panel" aria-labelledby="report-title" hidden>
+      <h2 id="report-title" tabindex="-1">Interview report</h2>
+      <p id="report-summary"></p>
+      <div class="report-section">
+        <h3>Skill scores</h3>
+        <p id="no-scores" hidden>No scored answers yet.</p>
+        <table id="scores">
+          <thead><tr><th scope="col">Skill</th><th scope="col">Score out of 10</th></tr></thead>
+          <tbody id="score-rows"></tbody>
+        </table>
+      </div>
+      <div class="report-section columns">
+        <div><h3>Strengths</h3><p id="strengths"></p><ul id="strength-details"></ul></div>
+        <div><h3>Areas to improve</h3><p id="weaknesses"></p><ul id="improvement-details"></ul></div>
+      </div>
+      <div class="report-section" id="unassessed-section" hidden>
+        <h3>Unassessed skills</h3>
+        <p id="unassessed"></p>
+      </div>
+      <div class="report-section">
+        <h3>Learning plan</h3>
+        <p id="learning-plan" class="roadmap"></p>
+      </div>
+      <div class="actions">
+        <button type="button" id="download">Download report</button>
+        <button type="button" id="restart" class="secondary">Start a new interview</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    let sessionId;
+    let questionId;
+    let reportMarkdown;
+    let busy = false;
+
+    function status(message, error = false) {
+      byId("message").textContent = message;
+      byId("message").classList.toggle("error", error);
+    }
+
+    function showStage(stage) {
+      for (const id of ["setup", "interview", "results"]) byId(id).hidden = id !== stage;
+    }
+
+    function setList(id, items = []) {
+      const list = byId(id);
+      list.replaceChildren();
+      for (const item of items) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        list.append(li);
+      }
+      list.hidden = items.length === 0;
+    }
+
+    function renderReport(result) {
+      const { report, skill_scores: scores, learning } = result;
+      reportMarkdown = report.markdown;
+      byId("report-title").textContent = report.job_title
+        ? `Interview report · ${report.job_title}` : "Interview report";
+      byId("report-summary").textContent = report.summary || "";
+      byId("strengths").textContent = report.strengths?.join(", ") || "None identified.";
+      byId("weaknesses").textContent = report.weaknesses?.join(", ") || "None identified.";
+      setList("strength-details", report.strength_details);
+      setList("improvement-details", report.improvement_details);
+      byId("unassessed-section").hidden = !report.unassessed?.length;
+      byId("unassessed").textContent = report.unassessed?.join(", ") || "";
+      const plan = report.learning_plan || learning;
+      byId("learning-plan").textContent = plan?.text
+        || plan?.recommended_topics?.join("\n") || "A learning plan is unavailable.";
+
+      const body = byId("score-rows");
+      body.replaceChildren();
+      for (const [skill, score] of Object.entries(scores || {})) {
+        if (!score.count) continue;
+        const row = body.insertRow();
+        row.insertCell().textContent = skill;
+        row.insertCell().textContent = Number(score.avg).toFixed(1);
+      }
+      byId("scores").hidden = body.rows.length === 0;
+      byId("no-scores").hidden = body.rows.length !== 0;
+      showStage("results");
+      byId("report-title").focus();
+    }
+
+    function render(data) {
+      if (data.status === "failed") {
+        sessionId = undefined;
+        showStage("setup");
+        status("The interview could not start. Check your CV and job description, then try again.", true);
+        return;
+      }
+      sessionId = data.session_id;
+      status(data.done && data.errors?.length ? "Some interview stages used fallback results." : "");
+      if (data.done) {
+        renderReport(data.result);
+        return;
+      }
+      const { question, progress } = data;
+      questionId = question.id;
+      const followUp = question.question_type === "follow_up";
+      const answered = progress.main_answered ?? progress.answered;
+      byId("progress-label").textContent = progress.total
+        ? `${Math.min(answered, progress.total)} of ${progress.total} main questions answered`
+        : `${progress.answered} answers submitted`;
+      const bar = byId("progress");
+      bar.hidden = !progress.total;
+      bar.max = progress.total || 1;
+      bar.value = answered;
+      byId("question-label").textContent =
+        [question.skill, question.difficulty, followUp ? "Follow-up" : ""].filter(Boolean).join(" · ");
+      byId("question").textContent = question.text;
+      byId("answer").value = "";
+      showStage("interview");
+      byId("question").focus();
+    }
+
+    async function recoverSession() {
+      const url = `sessions/${encodeURIComponent(sessionId)}`;
+      const response = await fetch(url);
+      if (!response.ok) return false;
+
+      const state = await response.json();
+      if (state.status === "completed") {
+        const final = await fetch(`${url}/report`);
+        if (!final.ok) return false;
+        render({ ...state, done: true, result: await final.json() });
+        return true;
+      }
+      if (state.question && state.question.id !== questionId) {
+        render(state);
+        return true;
+      }
+      return false;
+    }
+
+    async function advance(payload, pendingMessage) {
+      if (busy) return;
+      busy = true;
+      const controls = document.querySelectorAll("button, textarea, input");
+      controls.forEach((control) => { control.disabled = true; });
+      status(pendingMessage);
+      try {
+        const response = await fetch("interview", { method: "POST", body: payload });
+        if (response.status === 409 && sessionId && await recoverSession()) return;
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(typeof data.detail === "string" ? data.detail : "The request failed. Try again.");
+        }
+        render(await response.json());
+      } catch (error) {
+        status(error.message || "The request failed. Try again.", true);
+      } finally {
+        busy = false;
+        controls.forEach((control) => { control.disabled = false; });
+      }
+    }
+
+    byId("setup").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const job = byId("job").value.trim();
+      const cv = byId("cv").value.trim();
+      const file = byId("cv-file").files[0];
+      if (!job || (!cv && !file)) {
+        status("Enter a job description and paste or upload your CV.", true);
+        return;
+      }
+      if (file && !/\.(pdf|docx)$/i.test(file.name)) {
+        status("Upload a PDF or DOCX file.", true);
+        return;
+      }
+      const data = new FormData();
+      data.set("job_description", job);
+      if (file) data.set("cv_file", file);
+      else data.set("cv_text", cv);
+      advance(data, "Preparing your first question…");
+    });
+
+    byId("answer-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const answer = byId("answer").value.trim();
+      if (!answer) {
+        status("Enter an answer before submitting.", true);
+        return;
+      }
+      const data = new FormData();
+      data.set("session_id", sessionId);
+      data.set("question_id", questionId);
+      data.set("answer", answer);
+      advance(data, "Evaluating your answer…");
+    });
+
+    byId("finish").addEventListener("click", () => {
+      const data = new FormData();
+      data.set("session_id", sessionId);
+      data.set("question_id", questionId);
+      data.set("finish", "true");
+      advance(data, "Preparing your report…");
+    });
+
+    byId("download").addEventListener("click", () => {
+      const url = URL.createObjectURL(new Blob([reportMarkdown], { type: "text/markdown" }));
+      const link = Object.assign(document.createElement("a"), {
+        href: url, download: "interview-report.md",
+      });
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    byId("restart").addEventListener("click", () => {
+      sessionId = undefined;
+      reportMarkdown = undefined;
+      byId("setup").reset();
+      status("");
+      showStage("setup");
+      byId("job").focus();
+    });
+  </script>
+</body>
+</html>

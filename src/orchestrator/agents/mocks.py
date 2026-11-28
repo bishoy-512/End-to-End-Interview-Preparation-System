@@ -209,12 +209,6 @@ class MockLearning:
 
 class MockReport:
     def generate(self, payload):
-        scores = payload["skill_scores"]
-        strengths = [s for s, v in scores.items() if not v.get("weak")]
-        weaknesses = [s for s, v in scores.items() if v.get("weak")]
-        md = (
-            f"# Interview Report - {payload.get('job_title')}\n\n"
-            f"**Strengths:** {', '.join(strengths) or '-'}\n\n"
-            f"**Weaknesses:** {', '.join(weaknesses) or '-'}\n\n"
-        )
-        return {"strengths": strengths, "weaknesses": weaknesses, "markdown": md}
+        from .report import build_report
+
+        return build_report(payload)

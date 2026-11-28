@@ -1,19 +1,9 @@
-
-from pathlib import Path
-
 from schemas.job import JobDescription
-from services.groq_client import generate_structured_output
-
-
-PROMPT_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "prompts"
-    / "jd_extraction.txt"
-)
+from services.groq_client import generate_structured_output, load_shared_prompt
 
 
 def load_jd_prompt() -> str:
-    return PROMPT_PATH.read_text(encoding="utf-8")
+    return load_shared_prompt("jd_extraction")
 
 
 class JDParser:
