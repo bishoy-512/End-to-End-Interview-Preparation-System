@@ -34,6 +34,11 @@ class Evaluation(TypedDict, total=False):
     correct_points: list[str]
     missing_points: list[str]
     evaluation_failed: bool
+    dimension_scores: dict[str, float | None]
+    incorrect_points: list[str]
+    suggested_answer: str | None
+    grounding_status: str
+    evidence_quotes: list[str]
 
 
 class HistoryItem(TypedDict, total=False):

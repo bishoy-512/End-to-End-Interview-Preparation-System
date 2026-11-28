@@ -1,0 +1,682 @@
+[
+  {
+    "case_id": "01-correct",
+    "track": "AI/ML",
+    "question": {
+      "id": "q01",
+      "skill": "Machine Learning",
+      "difficulty": "easy",
+      "text": "What is overfitting?"
+    },
+    "answer": "A model fits training data including noise and performs poorly on unseen examples despite low training error.",
+    "reference_context": "Overfitting means learning training-specific patterns or noise, yielding good training performance but poor generalization on unseen data.",
+    "expected_label": "correct",
+    "expected_score_range": [
+      8,
+      10
+    ]
+  },
+  {
+    "case_id": "01-partial",
+    "track": "AI/ML",
+    "question": {
+      "id": "q01",
+      "skill": "Machine Learning",
+      "difficulty": "easy",
+      "text": "What is overfitting?"
+    },
+    "answer": "It performs well on training data.",
+    "reference_context": "Overfitting means learning training-specific patterns or noise, yielding good training performance but poor generalization on unseen data.",
+    "expected_label": "partial",
+    "expected_score_range": [
+      3.5,
+      7.5
+    ]
+  },
+  {
+    "case_id": "01-incorrect",
+    "track": "AI/ML",
+    "question": {
+      "id": "q01",
+      "skill": "Machine Learning",
+      "difficulty": "easy",
+      "text": "What is overfitting?"
+    },
+    "answer": "It is when a model cannot learn the training data at all.",
+    "reference_context": "Overfitting means learning training-specific patterns or noise, yielding good training performance but poor generalization on unseen data.",
+    "expected_label": "incorrect",
+    "expected_score_range": [
+      0,
+      3.5
+    ]
+  },
+  {
+    "case_id": "01-empty",
+    "track": "AI/ML",
+    "question": {
+      "id": "q01",
+      "skill": "Machine Learning",
+      "difficulty": "easy",
+      "text": "What is overfitting?"
+    },
+    "answer": "",
+    "reference_context": "Overfitting means learning training-specific patterns or noise, yielding good training performance but poor generalization on unseen data.",
+    "expected_label": "empty",
+    "expected_score_range": [
+      0,
+      0
+    ]
+  },
+  {
+    "case_id": "02-correct",
+    "track": "AI/ML",
+    "question": {
+      "id": "q02",
+      "skill": "Machine Learning",
+      "difficulty": "medium",
+      "text": "Why split data into training, validation and test sets?"
+    },
+    "answer": "Fit on training, tune on validation, and use the untouched test set only for final generalization assessment to avoid leakage.",
+    "reference_context": "Training fits parameters; validation selects hyperparameters and models; the held-out test set estimates generalization after selection. Avoid leakage.",
+    "expected_label": "correct",
+    "expected_score_range": [
+      8,
+      10
+    ]
+  },
+  {
+    "case_id": "02-partial",
+    "track": "AI/ML",
+    "question": {
+      "id": "q02",
+      "skill": "Machine Learning",
+      "difficulty": "medium",
+      "text": "Why split data into training, validation and test sets?"
+    },
+    "answer": "Training fits the model and testing checks it.",
+    "reference_context": "Training fits parameters; validation selects hyperparameters and models; the held-out test set estimates generalization after selection. Avoid leakage.",
+    "expected_label": "partial",
+    "expected_score_range": [
+      3.5,
+      7.5
+    ]
+  },
+  {
+    "case_id": "02-incorrect",
+    "track": "AI/ML",
+    "question": {
+      "id": "q02",
+      "skill": "Machine Learning",
+      "difficulty": "medium",
+      "text": "Why split data into training, validation and test sets?"
+    },
+    "answer": "Tune repeatedly on the test set and report training accuracy as generalization.",
+    "reference_context": "Training fits parameters; validation selects hyperparameters and models; the held-out test set estimates generalization after selection. Avoid leakage.",
+    "expected_label": "incorrect",
+    "expected_score_range": [
+      0,
+      3.5
+    ]
+  },
+  {
+    "case_id": "02-empty",
+    "track": "AI/ML",
+    "question": {
+      "id": "q02",
+      "skill": "Machine Learning",
+      "difficulty": "medium",
+      "text": "Why split data into training, validation and test sets?"
+    },
+    "answer": "",
+    "reference_context": "Training fits parameters; validation selects hyperparameters and models; the held-out test set estimates generalization after selection. Avoid leakage.",
+    "expected_label": "empty",
+    "expected_score_range": [
+      0,
+      0
+    ]
+  },
+  {
+    "case_id": "03-correct",
+    "track": "AI/ML",
+    "question": {
+      "id": "q03",
+      "skill": "Machine Learning",
+      "difficulty": "medium",
+      "text": "What are precision and recall in binary classification?"
+    },
+    "answer": "Precision is TP divided by TP plus FP; recall is TP divided by TP plus FN. They measure correctness of positive predictions and coverage of actual positives respectively.",
+    "reference_context": "Precision = TP/(TP+FP), fraction of predicted positives correct; recall = TP/(TP+FN), fraction of actual positives found.",
+    "expected_label": "correct",
+    "expected_score_range": [
+      8,
+      10
+    ]
+  },
+  {
+    "case_id": "03-partial",
+    "track": "AI/ML",
+    "question": {
+      "id": "q03",
+      "skill": "Machine Learning",
+      "difficulty": "medium",
+      "text": "What are precision and recall in binary classification?"
+    },
+    "answer": "Precision is TP/(TP+FP).",
+    "reference_context": "Precision = TP/(TP+FP), fraction of predicted positives correct; recall = TP/(TP+FN), fraction of actual positives found.",
+    "expected_label": "partial",
+    "expected_score_range": [
+      3.5,
+      7.5
+    ]
+  },
+  {
+    "case_id": "03-incorrect",
+    "track": "AI/ML",
+    "question": {
+      "id": "q03",
+      "skill": "Machine Learning",
+      "difficulty": "medium",
+      "text": "What are precision and recall in binary classification?"
+    },
+    "answer": "Precision is the fraction of all examples classified correctly; recall is the number of negative examples.",
+    "reference_context": "Precision = TP/(TP+FP), fraction of predicted positives correct; recall = TP/(TP+FN), fraction of actual positives found.",
+    "expected_label": "incorrect",
+    "expected_score_range": [
+      0,
+      3.5
+    ]
+  },
+  {
+    "case_id": "03-empty",
+    "track": "AI/ML",
+    "question": {
+      "id": "q03",
+      "skill": "Machine Learning",
+      "difficulty": "medium",
+      "text": "What are precision and recall in binary classification?"
+    },
+    "answer": "",
+    "reference_context": "Precision = TP/(TP+FP), fraction of predicted positives correct; recall = TP/(TP+FN), fraction of actual positives found.",
+    "expected_label": "empty",
+    "expected_score_range": [
+      0,
+      0
+    ]
+  },
+  {
+    "case_id": "04-correct",
+    "track": "AI/ML",
+    "question": {
+      "id": "q04",
+      "skill": "Deep Learning",
+      "difficulty": "easy",
+      "text": "What is the purpose of an activation function in a neural network?"
+    },
+    "answer": "Activation functions introduce nonlinearity, allowing networks to model complex relationships rather than collapsing stacked affine layers into one affine map.",
+    "reference_context": "Nonlinear activations allow stacked layers to represent nonlinear functions; without nonlinear activations stacked affine layers collapse to an affine transformation.",
+    "expected_label": "correct",
+    "expected_score_range": [
+      8,
+      10
+    ]
+  },
+  {
+    "case_id": "04-partial",
+    "track": "AI/ML",
+    "question": {
+      "id": "q04",
+      "skill": "Deep Learning",
+      "difficulty": "easy",
+      "text": "What is the purpose of an activation function in a neural network?"
+    },
+    "answer": "They transform the output of a neuron.",
+    "reference_context": "Nonlinear activations allow stacked layers to represent nonlinear functions; without nonlinear activations stacked affine layers collapse to an affine transformation.",
+    "expected_label": "partial",
+    "expected_score_range": [
+      3.5,
+      7.5
+    ]
+  },
+  {
+    "case_id": "04-incorrect",
+    "track": "AI/ML",
+    "question": {
+      "id": "q04",
+      "skill": "Deep Learning",
+      "difficulty": "easy",
+      "text": "What is the purpose of an activation function in a neural network?"
+    },
+    "answer": "They store training data on disk and remove the need for weights.",
+    "reference_context": "Nonlinear activations allow stacked layers to represent nonlinear functions; without nonlinear activations stacked affine layers collapse to an affine transformation.",
+    "expected_label": "incorrect",
+    "expected_score_range": [
+      0,
+      3.5
+    ]
+  },
+  {
+    "case_id": "04-empty",
+    "track": "AI/ML",
+    "question": {
+      "id": "q04",
+      "skill": "Deep Learning",
+      "difficulty": "easy",
+      "text": "What is the purpose of an activation function in a neural network?"
+    },
+    "answer": "",
+    "reference_context": "Nonlinear activations allow stacked layers to represent nonlinear functions; without nonlinear activations stacked affine layers collapse to an affine transformation.",
+    "expected_label": "empty",
+    "expected_score_range": [
+      0,
+      0
+    ]
+  },
+  {
+    "case_id": "05-correct",
+    "track": "Backend",
+    "question": {
+      "id": "q05",
+      "skill": "SQL",
+      "difficulty": "medium",
+      "text": "How can parameterized SQL queries prevent SQL injection?"
+    },
+    "answer": "Use placeholders and pass user input separately to the driver so it is bound as data instead of parsed as SQL syntax. Avoid string concatenation.",
+    "reference_context": "Bind user values as parameters separately from the SQL statement so the database treats them as data, not executable SQL; avoid concatenation.",
+    "expected_label": "correct",
+    "expected_score_range": [
+      8,
+      10
+    ]
+  },
+  {
+    "case_id": "05-partial",
+    "track": "Backend",
+    "question": {
+      "id": "q05",
+      "skill": "SQL",
+      "difficulty": "medium",
+      "text": "How can parameterized SQL queries prevent SQL injection?"
+    },
+    "answer": "Use placeholders.",
+    "reference_context": "Bind user values as parameters separately from the SQL statement so the database treats them as data, not executable SQL; avoid concatenation.",
+    "expected_label": "partial",
+    "expected_score_range": [
+      3.5,
+      7.5
+    ]
+  },
+  {
+    "case_id": "05-incorrect",
+    "track": "Backend",
+    "question": {
+      "id": "q05",
+      "skill": "SQL",
+      "difficulty": "medium",
+      "text": "How can parameterized SQL queries prevent SQL injection?"
+    },
+    "answer": "Concatenate raw user input directly into SQL because passwords are encrypted.",
+    "reference_context": "Bind user values as parameters separately from the SQL statement so the database treats them as data, not executable SQL; avoid concatenation.",
+    "expected_label": "incorrect",
+    "expected_score_range": [
+      0,
+      3.5
+    ]
+  },
+  {
+    "case_id": "05-empty",
+    "track": "Backend",
+    "question": {
+      "id": "q05",
+      "skill": "SQL",
+      "difficulty": "medium",
+      "text": "How can parameterized SQL queries prevent SQL injection?"
+    },
+    "answer": "",
+    "reference_context": "Bind user values as parameters separately from the SQL statement so the database treats them as data, not executable SQL; avoid concatenation.",
+    "expected_label": "empty",
+    "expected_score_range": [
+      0,
+      0
+    ]
+  },
+  {
+    "case_id": "06-correct",
+    "track": "Backend",
+    "question": {
+      "id": "q06",
+      "skill": "REST API",
+      "difficulty": "easy",
+      "text": "What is the difference between HTTP GET and POST?"
+    },
+    "answer": "GET requests a representation and should be safe and idempotent. POST submits data for processing, often creation, and is not generally idempotent.",
+    "reference_context": "GET retrieves a representation and is safe/idempotent by semantics. POST submits data for resource-specific processing and is not generally idempotent.",
+    "expected_label": "correct",
+    "expected_score_range": [
+      8,
+      10
+    ]
+  },
+  {
+    "case_id": "06-partial",
+    "track": "Backend",
+    "question": {
+      "id": "q06",
+      "skill": "REST API",
+      "difficulty": "easy",
+      "text": "What is the difference between HTTP GET and POST?"
+    },
+    "answer": "GET reads data; POST sends data.",
+    "reference_context": "GET retrieves a representation and is safe/idempotent by semantics. POST submits data for resource-specific processing and is not generally idempotent.",
+    "expected_label": "partial",
+    "expected_score_range": [
+      3.5,
+      7.5
+    ]
+  },
+  {
+    "case_id": "06-incorrect",
+    "track": "Backend",
+    "question": {
+      "id": "q06",
+      "skill": "REST API",
+      "difficulty": "easy",
+      "text": "What is the difference between HTTP GET and POST?"
+    },
+    "answer": "GET always deletes data and POST can only retrieve data.",
+    "reference_context": "GET retrieves a representation and is safe/idempotent by semantics. POST submits data for resource-specific processing and is not generally idempotent.",
+    "expected_label": "incorrect",
+    "expected_score_range": [
+      0,
+      3.5
+    ]
+  },
+  {
+    "case_id": "06-empty",
+    "track": "Backend",
+    "question": {
+      "id": "q06",
+      "skill": "REST API",
+      "difficulty": "easy",
+      "text": "What is the difference between HTTP GET and POST?"
+    },
+    "answer": "",
+    "reference_context": "GET retrieves a representation and is safe/idempotent by semantics. POST submits data for resource-specific processing and is not generally idempotent.",
+    "expected_label": "empty",
+    "expected_score_range": [
+      0,
+      0
+    ]
+  },
+  {
+    "case_id": "07-correct",
+    "track": "Backend",
+    "question": {
+      "id": "q07",
+      "skill": "Database",
+      "difficulty": "medium",
+      "text": "How do database transactions help when transferring money between two accounts?"
+    },
+    "answer": "Wrap debit and credit in one transaction, roll back both if either fails, use appropriate isolation or locking against races, and commit only a valid transfer.",
+    "reference_context": "Atomicity makes debit and credit succeed or roll back together; isolation controls concurrent interference; consistency preserves constraints; durability persists committed results.",
+    "expected_label": "correct",
+    "expected_score_range": [
+      8,
+      10
+    ]
+  },
+  {
+    "case_id": "07-partial",
+    "track": "Backend",
+    "question": {
+      "id": "q07",
+      "skill": "Database",
+      "difficulty": "medium",
+      "text": "How do database transactions help when transferring money between two accounts?"
+    },
+    "answer": "A transaction can roll back a failed operation.",
+    "reference_context": "Atomicity makes debit and credit succeed or roll back together; isolation controls concurrent interference; consistency preserves constraints; durability persists committed results.",
+    "expected_label": "partial",
+    "expected_score_range": [
+      3.5,
+      7.5
+    ]
+  },
+  {
+    "case_id": "07-incorrect",
+    "track": "Backend",
+    "question": {
+      "id": "q07",
+      "skill": "Database",
+      "difficulty": "medium",
+      "text": "How do database transactions help when transferring money between two accounts?"
+    },
+    "answer": "Run each update independently and ignore failures; transactions only speed up queries.",
+    "reference_context": "Atomicity makes debit and credit succeed or roll back together; isolation controls concurrent interference; consistency preserves constraints; durability persists committed results.",
+    "expected_label": "incorrect",
+    "expected_score_range": [
+      0,
+      3.5
+    ]
+  },
+  {
+    "case_id": "07-empty",
+    "track": "Backend",
+    "question": {
+      "id": "q07",
+      "skill": "Database",
+      "difficulty": "medium",
+      "text": "How do database transactions help when transferring money between two accounts?"
+    },
+    "answer": "",
+    "reference_context": "Atomicity makes debit and credit succeed or roll back together; isolation controls concurrent interference; consistency preserves constraints; durability persists committed results.",
+    "expected_label": "empty",
+    "expected_score_range": [
+      0,
+      0
+    ]
+  },
+  {
+    "case_id": "08-correct",
+    "track": "Frontend",
+    "question": {
+      "id": "q08",
+      "skill": "JavaScript",
+      "difficulty": "easy",
+      "text": "What is the difference between let and const in JavaScript?"
+    },
+    "answer": "Both are block scoped. let permits reassignment while const does not; const does not make the contents of objects immutable.",
+    "reference_context": "Both are block-scoped. let bindings can be reassigned; const bindings cannot be reassigned, although referenced objects can still be mutated.",
+    "expected_label": "correct",
+    "expected_score_range": [
+      8,
+      10
+    ]
+  },
+  {
+    "case_id": "08-partial",
+    "track": "Frontend",
+    "question": {
+      "id": "q08",
+      "skill": "JavaScript",
+      "difficulty": "easy",
+      "text": "What is the difference between let and const in JavaScript?"
+    },
+    "answer": "const cannot be reassigned.",
+    "reference_context": "Both are block-scoped. let bindings can be reassigned; const bindings cannot be reassigned, although referenced objects can still be mutated.",
+    "expected_label": "partial",
+    "expected_score_range": [
+      3.5,
+      7.5
+    ]
+  },
+  {
+    "case_id": "08-incorrect",
+    "track": "Frontend",
+    "question": {
+      "id": "q08",
+      "skill": "JavaScript",
+      "difficulty": "easy",
+      "text": "What is the difference between let and const in JavaScript?"
+    },
+    "answer": "const is function scoped and let is immutable.",
+    "reference_context": "Both are block-scoped. let bindings can be reassigned; const bindings cannot be reassigned, although referenced objects can still be mutated.",
+    "expected_label": "incorrect",
+    "expected_score_range": [
+      0,
+      3.5
+    ]
+  },
+  {
+    "case_id": "08-empty",
+    "track": "Frontend",
+    "question": {
+      "id": "q08",
+      "skill": "JavaScript",
+      "difficulty": "easy",
+      "text": "What is the difference between let and const in JavaScript?"
+    },
+    "answer": "",
+    "reference_context": "Both are block-scoped. let bindings can be reassigned; const bindings cannot be reassigned, although referenced objects can still be mutated.",
+    "expected_label": "empty",
+    "expected_score_range": [
+      0,
+      0
+    ]
+  },
+  {
+    "case_id": "09-correct",
+    "track": "Frontend",
+    "question": {
+      "id": "q09",
+      "skill": "React",
+      "difficulty": "medium",
+      "text": "Why should React list items have stable keys?"
+    },
+    "answer": "Stable keys identify sibling elements across renders, so React reconciles insertions and reorders while preserving the correct component state. Use stable IDs rather than changing positions.",
+    "reference_context": "Stable sibling-unique keys identify elements during reconciliation and preserve correct component identity/state across inserts, deletes and reorders.",
+    "expected_label": "correct",
+    "expected_score_range": [
+      8,
+      10
+    ]
+  },
+  {
+    "case_id": "09-partial",
+    "track": "Frontend",
+    "question": {
+      "id": "q09",
+      "skill": "React",
+      "difficulty": "medium",
+      "text": "Why should React list items have stable keys?"
+    },
+    "answer": "Keys help React identify list items.",
+    "reference_context": "Stable sibling-unique keys identify elements during reconciliation and preserve correct component identity/state across inserts, deletes and reorders.",
+    "expected_label": "partial",
+    "expected_score_range": [
+      3.5,
+      7.5
+    ]
+  },
+  {
+    "case_id": "09-incorrect",
+    "track": "Frontend",
+    "question": {
+      "id": "q09",
+      "skill": "React",
+      "difficulty": "medium",
+      "text": "Why should React list items have stable keys?"
+    },
+    "answer": "Keys are only CSS selectors and should be random on every render.",
+    "reference_context": "Stable sibling-unique keys identify elements during reconciliation and preserve correct component identity/state across inserts, deletes and reorders.",
+    "expected_label": "incorrect",
+    "expected_score_range": [
+      0,
+      3.5
+    ]
+  },
+  {
+    "case_id": "09-empty",
+    "track": "Frontend",
+    "question": {
+      "id": "q09",
+      "skill": "React",
+      "difficulty": "medium",
+      "text": "Why should React list items have stable keys?"
+    },
+    "answer": "",
+    "reference_context": "Stable sibling-unique keys identify elements during reconciliation and preserve correct component identity/state across inserts, deletes and reorders.",
+    "expected_label": "empty",
+    "expected_score_range": [
+      0,
+      0
+    ]
+  },
+  {
+    "case_id": "10-correct",
+    "track": "Frontend",
+    "question": {
+      "id": "q10",
+      "skill": "CSS",
+      "difficulty": "easy",
+      "text": "What is the CSS box model?"
+    },
+    "answer": "The box model consists of content, padding around content, border around padding, and margin outside the border.",
+    "reference_context": "An element box consists of content, padding, border and margin; padding is inside the border, margin outside.",
+    "expected_label": "correct",
+    "expected_score_range": [
+      8,
+      10
+    ]
+  },
+  {
+    "case_id": "10-partial",
+    "track": "Frontend",
+    "question": {
+      "id": "q10",
+      "skill": "CSS",
+      "difficulty": "easy",
+      "text": "What is the CSS box model?"
+    },
+    "answer": "It contains content and padding.",
+    "reference_context": "An element box consists of content, padding, border and margin; padding is inside the border, margin outside.",
+    "expected_label": "partial",
+    "expected_score_range": [
+      3.5,
+      7.5
+    ]
+  },
+  {
+    "case_id": "10-incorrect",
+    "track": "Frontend",
+    "question": {
+      "id": "q10",
+      "skill": "CSS",
+      "difficulty": "easy",
+      "text": "What is the CSS box model?"
+    },
+    "answer": "It describes HTTP requests and has no relation to element layout.",
+    "reference_context": "An element box consists of content, padding, border and margin; padding is inside the border, margin outside.",
+    "expected_label": "incorrect",
+    "expected_score_range": [
+      0,
+      3.5
+    ]
+  },
+  {
+    "case_id": "10-empty",
+    "track": "Frontend",
+    "question": {
+      "id": "q10",
+      "skill": "CSS",
+      "difficulty": "easy",
+      "text": "What is the CSS box model?"
+    },
+    "answer": "",
+    "reference_context": "An element box consists of content, padding, border and margin; padding is inside the border, margin outside.",
+    "expected_label": "empty",
+    "expected_score_range": [
+      0,
+      0
+    ]
+  }
+]
