@@ -25,13 +25,13 @@ are generated locally through Ollama. Later runs reuse the persistent collection
 
 import os
 import re
+import sys
 from pathlib import Path
 from typing import TypedDict
 
 import chromadb
 import pdfplumber
 from dotenv import load_dotenv
-from openai import OpenAI
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder
 
@@ -42,6 +42,14 @@ from langchain_ollama import OllamaEmbeddings
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.prebuilt import create_react_agent
 from langchain_openai import ChatOpenAI
+
+
+# Preserve the standalone entry point when only the RAG folder is on sys.path.
+src_dir = str(Path(__file__).resolve().parents[1])
+if src_dir not in sys.path:
+    sys.path.insert(0, src_dir)
+
+from llm import configured_client, load_prompt
 
 
 # ============================================================
@@ -64,14 +72,6 @@ RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 RAG_LLM_MODEL = "openai/gpt-oss-20b"
 AGENT_LLM_MODEL = "openai/gpt-oss-20b"
 
-# Existing RAG LLM client (Groq OpenAI-compatible API).
-client = OpenAI(
-    api_key=GROQ_API_KEY,
-    base_url="https://api.groq.com/openai/v1"
-)
-
-# The orchestration LLM belongs to the Agent layer.
-# The RAG generation client above remains unchanged.
 agent_llm = ChatOpenAI(
     model=AGENT_LLM_MODEL,
     api_key=GROQ_API_KEY,
@@ -469,20 +469,7 @@ def give_advice_with_rag(
         for s in unique_sources.values()
     ])
 
-    system_prompt = """
-        You are a Knowledge-Base-Grounded Interview Evaluator.
-
-        Use ONLY the retrieved context. Do not use external knowledge.
-
-        Rules:
-        - Every technical claim and roadmap topic needs a valid citation.
-        - Cite using: [Book: title | Page: number | Chunk: id].
-        - Never invent facts, topics, or references.
-        - If evidence is missing, say: Not found in Knowledge Base.
-        - Prioritize the candidate's actual weaknesses.
-        - Keep the response concise and avoid repetition.
-
-    """
+    system_prompt = load_prompt("rag_evaluation")
 
     user_prompt = f"""
     FIELD: {target_field}
@@ -535,17 +522,9 @@ def give_advice_with_rag(
     """
 
     # Step 5: Generate response
-    response = client.chat.completions.create(
-        model=RAG_LLM_MODEL,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt}
-        ],
-        temperature=0,
-        max_tokens=2500
+    return configured_client(groq_model=RAG_LLM_MODEL).complete(
+        user_prompt, system_prompt=system_prompt, max_tokens=2500
     )
-
-    return response
 
 
 # ============================================================
@@ -625,26 +604,6 @@ def create_rag_tool(bm25, vector_store, chunks):
 # 11. Standalone LangGraph Agent + short-term conversation memory
 # ============================================================
 
-AGENT_SYSTEM_PROMPT = """
-You are the RAG Agent inside an Interview Preparation System.
-
-You have one specialized tool: evaluate_candidate_with_rag.
-
-Rules:
-- When the user requests an interview-report evaluation, corrections,
-  a personalized learning roadmap, current level, or knowledge gaps,
-  you MUST call evaluate_candidate_with_rag.
-- Do not independently evaluate technical answers or create a roadmap
-  from your own knowledge.
-- Pass the complete interview report, a focused candidate query, and
-  the target field to the tool.
-- After the tool returns, present its result clearly.
-- Do not add technical claims that are not present in the tool result.
-- If required inputs are missing, ask the user for them.
-- For follow-up questions about the returned report, use the conversation
-  history and do not fabricate information outside the RAG result.
-"""
-
 # In-memory checkpointer: keeps messages for a thread while this Python
 # process is running. It is not persistent across application restarts.
 memory = MemorySaver()
@@ -656,7 +615,7 @@ def build_rag_agent(bm25, vector_store, chunks):
     agent = create_react_agent(
         model=agent_llm,
         tools=[rag_tool],
-        prompt=AGENT_SYSTEM_PROMPT,
+        prompt=load_prompt("rag_agent"),
         checkpointer=memory
     )
 

@@ -25,10 +25,12 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from langgraph.types import Command
 from pydantic import BaseModel
 
 from .agents.real import JOB_ANALYSIS_DIR
+from .agents.report import include_learning_plan
 from .graph import build_graph
 
 app = FastAPI(title="AI Interview Orchestrator")
@@ -58,7 +60,14 @@ def _snapshot(session_id: str) -> dict[str, Any]:
         "session_id": session_id,
         "status": v.get("status", "created"),
         "question": v.get("current_question") if waiting else None,
-        "progress": {"answered": len(history), "total": plan.get("total_questions")},
+        "progress": {
+            "answered": len(history),
+            "main_answered": sum(
+                item["question"].get("question_type", "main") == "main"
+                for item in history
+            ),
+            "total": plan.get("total_questions"),
+        },
         "errors": v.get("errors", []),
     }
 
@@ -75,7 +84,7 @@ def _start(job_description: str, cv_text: str | None, cv_file: UploadFile | None
         raise HTTPException(422, "Provide cv_text or cv_file")
 
     if cv_file is not None:
-        # Reuse Hady's extractor (PDF / DOCX, OCR fallback).
+        # Reuse the job-analysis PDF/DOCX extractor.
         if str(JOB_ANALYSIS_DIR) not in sys.path:
             sys.path.insert(0, str(JOB_ANALYSIS_DIR))
         from extraction.cv_parser import extract_cv_text
@@ -85,6 +94,8 @@ def _start(job_description: str, cv_text: str | None, cv_file: UploadFile | None
             tmp.write(cv_file.file.read())
         try:
             cv_text = extract_cv_text(tmp.name)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
         finally:
             Path(tmp.name).unlink(missing_ok=True)
 
@@ -97,10 +108,14 @@ def _start(job_description: str, cv_text: str | None, cv_file: UploadFile | None
     return session_id
 
 
-def _resume(session_id: str, answer: str | None, finish: bool) -> None:
+def _resume(
+    session_id: str, answer: str | None, finish: bool, question_id: str | None = None
+) -> None:
     snap = _snapshot(session_id)
     if snap["question"] is None:
         raise HTTPException(409, f"Session is not waiting for an answer (status={snap['status']})")
+    if question_id is not None and snap["question"]["id"] != question_id:
+        raise HTTPException(409, "The interview has already advanced.")
     if not finish and answer is None:
         raise HTTPException(422, "Provide answer or finish=true")
     resume = {"action": "finish"} if finish else answer
@@ -109,11 +124,19 @@ def _resume(session_id: str, answer: str | None, finish: bool) -> None:
 
 def _final_result(session_id: str) -> dict[str, Any]:
     v = graph().get_state(_cfg(session_id)).values
+    report, learning = v.get("report"), v.get("learning")
+    if report and learning:
+        report = include_learning_plan(report, learning)
     return {
-        "report": v.get("report"),
+        "report": report,
         "skill_scores": v.get("skill_scores"),
-        "learning": v.get("learning"),  # RAG roadmap (reads the report)
+        "learning": learning,
     }
+
+
+@app.get("/", response_class=FileResponse, include_in_schema=False)
+def interview_page():
+    return FileResponse(Path(__file__).with_name("interview.html"), media_type="text/html")
 
 
 @app.post("/interview")
@@ -121,13 +144,14 @@ def interview(
     session_id: str | None = Form(None),
     answer: str | None = Form(None),
     finish: bool = Form(False),
+    question_id: str | None = Form(None),
     job_description: str | None = Form(None),
     cv_text: str | None = Form(None),
     cv_file: UploadFile | None = File(None),
 ):
     """Single dynamic endpoint: start -> answer -> answer -> ... -> final result."""
     if session_id:
-        _resume(session_id, answer, finish)
+        _resume(session_id, answer, finish, question_id)
     else:
         session_id = _start(job_description or "", cv_text, cv_file)
 

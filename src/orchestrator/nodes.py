@@ -7,11 +7,13 @@ import time
 from typing import Any, Callable
 
 from langgraph.types import interrupt
+from llm import LLMError
 
 from evaluation_agent.aggregation import aggregate_skill_scores
 
 from .agents import AgentSet
-from .state import SCORE_MAX, WEAK_SKILL_THRESHOLD, InterviewState
+from .agents.report import build_report, include_learning_plan
+from .state import InterviewState
 
 log = logging.getLogger("orchestrator")
 
@@ -29,12 +31,14 @@ def _call(agent_name: str, fn: Callable[..., Any], *args) -> tuple[Any, dict | N
         except Exception as exc:  # noqa: BLE001 - agents are third-party code
             last_exc = exc
             log.warning("%s failed (attempt %d): %s", agent_name, attempt + 1, exc)
+            if isinstance(exc, LLMError):
+                break
             if attempt < MAX_RETRIES:
                 time.sleep(RETRY_DELAY_S * (attempt + 1))
     return None, {
         "agent": agent_name,
         "error": f"{type(last_exc).__name__}: {last_exc}",
-        "attempts": MAX_RETRIES + 1,
+        "attempts": attempt + 1,
     }
 
 
@@ -76,24 +80,14 @@ def _main_question_count(history: list[dict]) -> int:
         if item["question"].get("question_type", "main") == "main"
     )
 def _fallback_learning(skill_scores: dict) -> dict:
-    weak = [s for s, v in skill_scores.items() if v["weak"]]
-    text = ("Focus on these skills first: " + ", ".join(weak)) if weak else \
-           "No weak skills detected. Keep practicing advanced topics."
+    weak = [s for s, v in skill_scores.items() if v["count"] and v["weak"]]
+    if weak:
+        text = "Focus on these skills first: " + ", ".join(weak)
+    elif any(score["count"] for score in skill_scores.values()):
+        text = "Keep practicing advanced topics in the assessed skills."
+    else:
+        text = "Practice a full interview to identify which skills to focus on."
     return {"text": text, "recommended_topics": weak, "fallback": True}
-
-
-def _fallback_report(payload: dict) -> dict:
-    scores = payload["skill_scores"]
-    strengths = [s for s, v in scores.items() if not v["weak"]]
-    weaknesses = [s for s, v in scores.items() if v["weak"]]
-    rows = "\n".join(f"| {s} | {v['avg']:.1f}/{SCORE_MAX:.0f} |" for s, v in scores.items())
-    md = (
-        f"# Interview Report - {payload.get('job_title') or ''}\n\n"
-        f"## Skill scores\n| Skill | Score |\n|---|---|\n{rows}\n\n"
-        f"**Strengths:** {', '.join(strengths) or '-'}\n\n"
-        f"**Weaknesses:** {', '.join(weaknesses) or '-'}\n"
-    )
-    return {"strengths": strengths, "weaknesses": weaknesses, "markdown": md, "fallback": True}
 
 
 # ---------------------------------------------------------------- nodes ---
@@ -221,10 +215,15 @@ def make_nodes(agents: AgentSet) -> dict[str, Callable]:
             "report": state["report"],  # the RAG agent evaluates this report
         }
         result, err = _call("learning", agents.learning.recommend, payload)
-        if err:
-            return {"learning": _fallback_learning(state["skill_scores"]),
-                    "errors": [err], "status": "completed"}
-        return {"learning": result, "status": "completed"}
+        update = {"status": "completed"}
+        if err or not isinstance(result, dict):
+            result = _fallback_learning(state["skill_scores"])
+            update["errors"] = [err or {"agent": "learning", "error": "bad result", "attempts": 1}]
+        return {
+            **update,
+            "learning": result,
+            "report": include_learning_plan(state["report"], result),
+        }
 
     def report(state: InterviewState) -> dict:
         payload = {
@@ -236,8 +235,12 @@ def make_nodes(agents: AgentSet) -> dict[str, Callable]:
             "history": state.get("history", []),
         }
         result, err = _call("report", agents.report.generate, payload)
-        if err:
-            return {"report": _fallback_report(payload), "errors": [err], "status": "learning"}
+        if err or not isinstance(result, dict) or not result.get("markdown"):
+            return {
+                "report": {**build_report(payload), "fallback": True},
+                "errors": [err or {"agent": "report", "error": "bad result", "attempts": 1}],
+                "status": "learning",
+            }
         return {"report": result, "status": "learning"}
 
     return {

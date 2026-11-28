@@ -76,43 +76,29 @@ Verify the installation:
 uv --version
 ```
 
-### 3. Create a Virtual Environment
-
-Create a new virtual environment using Python 3.12:
+### 3. Install project dependencies
 
 ```bash
-uv venv --python 3.11
+uv sync --locked
 ```
 
-### 4. Install Dependencies
+The project uses Python 3.13 or newer.
 
-Install all project dependencies:
+### 4. Open the interview page
+
+Run the API from the repository root and open [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
 ```bash
-uv sync
+uv run --locked uvicorn --app-dir src orchestrator.api:app
 ```
 
-This command automatically installs the dependencies defined in `pyproject.toml` and uses `uv.lock` to ensure consistent package versions.
+The default setup runs with mock interview agents and needs no API key. Paste a job description, paste your CV or upload a PDF/DOCX, and submit answers or finish early. The report includes skill scores, strengths, areas to improve, and the learning plan. You can download it as Markdown.
 
-### 5. Configure Environment Variables
+### Shared LLM client
 
-Create a `.env` file in the project root directory and add the required configuration:
+Agents can call `llm.generate(prompt, schema, system_prompt=...)` from the `src` import path. Pass a Pydantic model class as the schema. The client validates JSON responses, retries invalid output and transient request failures, then tries the next provider. System prompts are in `src/llm_prompts`. `llm.usage_snapshot()` returns per-process totals by provider and model for responses with token usage metadata, including invalid outputs that were retried. Token totals are also logged at `INFO` level.
 
-```env
-OPENAI_API_KEY=your_openai_api_key
-```
-
-Add any additional environment variables required by your configuration.
-
-### 6. Run the Project
-
-Run the project's main entry point using:
-
-```bash
-uv run python main.py
-```
-
-Replace `main.py` with the actual entry point if your project uses a different file.
+Copy `.env.example` to `.env` to configure the providers. With `LLM_PROVIDERS=groq,openai`, Groq is tried first and OpenAI is the fallback. Supply both keys to enable failover. To enable LLM summaries in the report, set `ORCH_REPORT=real`. Scores and the learning plan come from the interview workflow. If the LLM is unavailable, the report still shows the collected results. To enable CV analysis and LLM questions, set `ORCH_ANALYSIS=real` and `ORCH_INTERVIEW=llm`. The optional LangChain RAG tool agent (`ORCH_LEARNING=real`) retains its Groq and local Ollama embedding setup.
 
 ## 📁 Project Structure
 

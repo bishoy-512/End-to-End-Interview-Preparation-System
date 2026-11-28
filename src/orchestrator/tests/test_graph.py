@@ -213,7 +213,9 @@ def test_learning_runs_after_report_and_receives_it():
             seen["report"] = p["report"]
             return {"text": "t", "recommended_topics": []}
     state, _ = run(build_graph(mock_agents(learning=SpyLearning())), "o")
-    assert seen["report"]["markdown"] == state["report"]["markdown"]
+    assert "learning_plan" not in seen["report"]
+    assert state["report"]["learning_plan"] == state["learning"]
+    assert state["report"]["markdown"] == seen["report"]["markdown"].rstrip() + "\n\n## Learning plan\n\nt\n"
 
 
 def test_llm_interview_writes_text_and_follows_plan():

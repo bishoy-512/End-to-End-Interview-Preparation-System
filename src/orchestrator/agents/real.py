@@ -6,6 +6,8 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from .report import RealReport as RealReport
+
 SRC_DIR = Path(__file__).resolve().parents[2]
 JOB_ANALYSIS_DIR = SRC_DIR / "job_analysis"
 RAG_DIR = SRC_DIR / "rag system agent"
