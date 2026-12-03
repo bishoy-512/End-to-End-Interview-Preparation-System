@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from typing import Any, Protocol
 from dotenv import load_dotenv
@@ -57,39 +56,14 @@ class AgentSet:
     report: ReportAgent
 
 def build_agents() -> AgentSet:
-    """Pick mock / real / llm implementation per agent from environment variables."""
-    from . import llm_interview, mocks, real  # local import: real.py must stay lazy
-
-    
-
-
-    def pick(var: str, mock_name: str, real_name: str, llm_name: str | None = None):
-        mode = os.getenv(var, "mock").strip().lower()
-
-        if mode == "llm" and llm_name:
-            if var == "ORCH_INTERVIEW":
-                return getattr(llm_interview, llm_name)(
-                    retrieve_context=real.retrieve_interview_context
-                )
-            return getattr(llm_interview, llm_name)()
-
-        if mode == "real":
-            cls = getattr(real, real_name, None)
-            if cls is None:
-                raise RuntimeError(
-                    f"{var}=real but agents/real.py has no class `{real_name}`."
-                )
-            return cls()
-
-        return getattr(mocks, mock_name)()
+    """The real agents. Heavy dependencies (RAG, embeddings) load lazily on first use."""
+    from . import real
+    from .llm_interview import LLMInterview
 
     return AgentSet(
-        analysis=pick("ORCH_ANALYSIS", "MockAnalysis", "RealAnalysis"),
-        interview=pick("ORCH_INTERVIEW", "MockInterview", "RealInterview", "LLMInterview"),
-        evaluation=pick("ORCH_EVALUATION", "MockEvaluation", "RealEvaluation"),
-        learning=pick("ORCH_LEARNING", "MockLearning", "RealLearning"),
-        report=pick("ORCH_REPORT", "MockReport", "RealReport"),
+        analysis=real.RealAnalysis(),
+        interview=LLMInterview(retrieve_context=real.retrieve_interview_context),
+        evaluation=real.RealEvaluation(),
+        learning=real.RealLearning(),
+        report=real.RealReport(),
     )
-
-
-    

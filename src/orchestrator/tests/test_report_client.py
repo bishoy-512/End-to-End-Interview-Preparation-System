@@ -116,9 +116,14 @@ def test_page_and_real_report_via_interview_endpoint(monkeypatch):
     def generate(prompt, schema, **kwargs):
         return schema(summary="Generated summary", strength_details=[], improvement_details=[])
 
-    monkeypatch.setenv("ORCH_REPORT", "real")
+    from orchestrator.agents import AgentSet
+    from orchestrator.agents.report import RealReport
+    from orchestrator.tests import fakes
+
     monkeypatch.setattr(llm, "generate", generate)
-    monkeypatch.setattr(api, "_graph", build_graph())
+    monkeypatch.setattr(api, "_graph", build_graph(AgentSet(
+        analysis=fakes.FakeAnalysis(), interview=fakes.FakeInterview(),
+        evaluation=fakes.FakeEvaluation(), learning=fakes.FakeLearning(), report=RealReport())))
     client = TestClient(api.app)
     page = client.get("/")
     assert page.status_code == 200

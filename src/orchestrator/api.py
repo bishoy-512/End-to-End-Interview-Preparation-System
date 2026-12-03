@@ -29,18 +29,21 @@ from fastapi.responses import FileResponse
 from langgraph.types import Command
 from pydantic import BaseModel
 
+from .agents import build_agents
 from .agents.real import JOB_ANALYSIS_DIR
 from .agents.report import include_learning_plan
 from .graph import build_graph
 
 app = FastAPI(title="AI Interview Orchestrator")
 _graph = None
+_agents = None
 
 
 def graph():
-    global _graph
+    global _graph, _agents
     if _graph is None:
-        _graph = build_graph()
+        _agents = build_agents()
+        _graph = build_graph(_agents)
     return _graph
 
 
@@ -132,6 +135,13 @@ def _final_result(session_id: str) -> dict[str, Any]:
         "skill_scores": v.get("skill_scores"),
         "learning": learning,
     }
+
+
+@app.get("/health")
+def health():
+    """Which implementation each agent is using."""
+    graph()
+    return {"agents": {k: type(v).__name__ for k, v in vars(_agents).items()} if _agents else {}}
 
 
 @app.get("/", response_class=FileResponse, include_in_schema=False)

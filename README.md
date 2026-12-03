@@ -92,13 +92,27 @@ Run the API from the repository root and open [http://127.0.0.1:8000](http://127
 uv run --locked uvicorn --app-dir src orchestrator.api:app
 ```
 
-The default setup runs with mock interview agents and needs no API key. Paste a job description, paste your CV or upload a PDF/DOCX, and submit answers or finish early. The report includes skill scores, strengths, areas to improve, and the learning plan. You can download it as Markdown.
+Paste a job description, paste your CV or upload a PDF/DOCX, and submit answers or finish early. The report includes skill scores, strengths, areas to improve, and the learning plan. You can download it as Markdown.
+
+### Running the full system for real
+
+1. Copy `.env.example` to `.env` and add `GROQ_API_KEY`. All five agents (analysis, interview, evaluation, learning, report) are always the real ones.
+2. Start Ollama and pull the embedding model: `ollama pull qwen3-embedding:0.6b`.
+3. Check the setup: `cd src` then `uv run python -m orchestrator.doctor`.
+4. Run the server from the repository root: `uv run --locked uvicorn --app-dir src orchestrator.api:app`, then open [http://127.0.0.1:8000](http://127.0.0.1:8000). The first request is slow because the RAG models load.
+5. Terminal alternative (server must be running): `uv run python src/orchestrator/chat_client.py --cv src/cv/Bishoy_Amgad_CV.pdf --jd src/jd.txt`
+
+The flow, shared state and agent contracts are described in `src/orchestrator/STATE.md`.
+
+### Tests
+
+`uv run pytest` runs the offline suite. It needs no API key, no network and ignores your `.env`. `test_integration_real_agents.py` wires every real agent together and fakes only the network. For live model quality run `cd src` then `uv run python -m evaluation_agent.benchmark --limit 4 --repeats 1`.
 
 ### Shared LLM client
 
 Agents can call `llm.generate(prompt, schema, system_prompt=...)` from the `src` import path. Pass a Pydantic model class as the schema. The client validates JSON responses, retries invalid output and transient request failures, then tries the next provider. System prompts are in `src/llm_prompts`. `llm.usage_snapshot()` returns per-process totals by provider and model for responses with token usage metadata, including invalid outputs that were retried. Token totals are also logged at `INFO` level.
 
-Copy `.env.example` to `.env` to configure the providers. With `LLM_PROVIDERS=groq,openai`, Groq is tried first and OpenAI is the fallback. Supply both keys to enable failover. To enable LLM summaries in the report, set `ORCH_REPORT=real`. Scores and the learning plan come from the interview workflow. If the LLM is unavailable, the report still shows the collected results. To enable CV analysis and LLM questions, set `ORCH_ANALYSIS=real` and `ORCH_INTERVIEW=llm`. The optional LangChain RAG tool agent (`ORCH_LEARNING=real`) retains its Groq and local Ollama embedding setup.
+Copy `.env.example` to `.env` to configure the providers. With `LLM_PROVIDERS=groq,openai`, Groq is tried first and OpenAI is the fallback. Supply both keys to enable failover. Scores and the learning plan come from the interview workflow. If the LLM is unavailable, the report still shows the collected results. The LangChain RAG tool agent uses Groq and a local Ollama embedding model (`qwen3-embedding:0.6b`).
 
 ## 📁 Project Structure
 

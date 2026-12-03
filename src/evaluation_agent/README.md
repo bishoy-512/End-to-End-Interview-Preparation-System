@@ -33,14 +33,7 @@ uv run python -m evaluation_agent.benchmark --live-rag --limit 4 --repeats 1 --o
 
 The first live run tests one question with four answer types; the full fixed-reference benchmark makes up to 90 model evaluations (plus client retries), since blank answers bypass APIs. Live RAG needs the team's existing Chroma/embedding/reranking environment. Review costs and errors before increasing the run size. Three repeats allow checking the project target of score spread <=1/10. No live results are included.
 
-To activate the real evaluation within the existing app from `src`:
-
-```powershell
-$env:ORCH_EVALUATION = 'real'
-uv run uvicorn orchestrator.api:app --reload
-```
-
-Other agents keep their own existing environment settings. Restart the server after changing settings. The first RAG initialization may take time. For all-real workflows coordinate settings with teammates; this patch does not implement their missing classes.
+The evaluation agent is part of the app by default: run `uv run --locked uvicorn --app-dir src orchestrator.api:app` from the repository root. The first RAG initialization may take time.
 
 ## Proposed scoring rubric
 Technical accuracy 40%, completeness 25%, relevance 15%, communication 10%, problem solving 10%. All dimensions are 0–10. For purely factual questions the judge returns null for problem solving and Python normalizes remaining weights. Weight choices and applicability are proposed, not an approved team decision. Overall score is calculated by Python, not the judge. The team's existing weak-skill threshold (<6), main-question-only aggregation, and adaptive thresholds are preserved. Missing/failed grades are excluded, whereas genuine unanswered questions receive zero. An unassessed skill is absent from skill scores, not a demonstrated weakness; the existing reporting/learning modules should communicate that distinction.

@@ -4,7 +4,7 @@ from typing import Any, Callable
 
 from llm import generate as generate_structured, load_prompt
 
-from .mocks import select_next
+from .interview_policy import select_next
 
 
 def _normalize_question(text: str) -> str:

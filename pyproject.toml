@@ -28,6 +28,9 @@ dependencies = [
     "uvicorn>=0.54.0",
 ]
 
+[tool.pytest.ini_options]
+testpaths = ["src"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",

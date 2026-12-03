@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import json
+import logging
 import sys
 import threading
 from pathlib import Path
 from typing import Any
 
 from .report import RealReport as RealReport
+
+log = logging.getLogger("orchestrator")
 
 SRC_DIR = Path(__file__).resolve().parents[2]
 JOB_ANALYSIS_DIR = SRC_DIR / "job_analysis"
@@ -126,6 +129,17 @@ class RealLearning:
 
 
 
+def _safe_retrieve_context(query: str) -> str:
+    """Knowledge-base lookup for grading. If the RAG stack is down (e.g. Ollama
+    not running) return no context: the judge then marks the grade provisional
+    (grounding_status=insufficient_context) instead of failing the whole answer."""
+    try:
+        return retrieve_interview_context(query)
+    except Exception as exc:  # noqa: BLE001 - any RAG failure should degrade, not crash
+        log.warning("Knowledge-base retrieval failed, grading without context: %s", exc)
+        return ""
+
+
 class RealEvaluation:
     """Adapter implementing the existing EvaluationAgent protocol."""
 
@@ -135,7 +149,7 @@ class RealEvaluation:
 
         self._evaluator = Evaluator(
             generate or _default_generate,
-            retrieve_context or retrieve_interview_context,
+            retrieve_context or _safe_retrieve_context,
         )
 
     def evaluate(self, question: dict[str, Any], answer: str) -> dict[str, Any]:

@@ -3,6 +3,9 @@ import json
 import os
 
 os.environ.setdefault("ORCH_DB", ":memory:")
+# The demo is a mock walkthrough: do not let a local .env switch agents to real.
+for _var in ("ORCH_ANALYSIS", "ORCH_INTERVIEW", "ORCH_EVALUATION", "ORCH_LEARNING", "ORCH_REPORT"):
+    os.environ.setdefault(_var, "mock")
 
 from langgraph.types import Command  # noqa: E402
 

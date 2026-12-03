@@ -69,9 +69,6 @@ def test_injection_is_data():
 
 def test_agent_factory(monkeypatch):
     from orchestrator.agents import build_agents
-    for key in ('ANALYSIS','INTERVIEW','LEARNING','REPORT'):
-        monkeypatch.setenv('ORCH_'+key,'mock')
-    monkeypatch.setenv('ORCH_EVALUATION','real')
     assert isinstance(build_agents().evaluation, RealEvaluation)
 
 def test_dataset():

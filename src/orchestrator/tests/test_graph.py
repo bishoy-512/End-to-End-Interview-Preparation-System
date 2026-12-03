@@ -10,17 +10,17 @@ from fastapi.testclient import TestClient
 from langgraph.types import Command
 
 from orchestrator.agents import AgentSet
-from orchestrator.agents import mocks
+from orchestrator.tests import fakes
 from orchestrator import nodes
 from orchestrator.graph import build_graph
 
 nodes.RETRY_DELAY_S = 0  # no sleeping in tests
 
 
-def mock_agents(**over) -> AgentSet:
-    base = dict(analysis=mocks.MockAnalysis(), interview=mocks.MockInterview(),
-                evaluation=mocks.MockEvaluation(), learning=mocks.MockLearning(),
-                report=mocks.MockReport())
+def fake_agents(**over) -> AgentSet:
+    base = dict(analysis=fakes.FakeAnalysis(), interview=fakes.FakeInterview(),
+                evaluation=fakes.FakeEvaluation(), learning=fakes.FakeLearning(),
+                report=fakes.FakeReport())
     base.update(over)
     return AgentSet(**base)
 
@@ -35,8 +35,8 @@ def run(graph, tid="t", answer="a reasonably long answer about the topic at hand
     return graph.get_state(cfg).values, n
 
 
-def test_full_flow_with_mocks():
-    state, n = run(build_graph(mock_agents()))
+def test_full_flow_with_fakes():
+    state, n = run(build_graph(fake_agents()))
 
     main_questions = [
         item for item in state["history"]
@@ -57,17 +57,17 @@ def test_full_flow_with_mocks():
     assert state["errors"] == []
 
 
-def test_mock_plan_matches_hady_schema():
+def test_fake_plan_matches_hady_schema():
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "job_analysis"))
     try:
         from schemas.interview_plan_schema import InterviewPlan
     except ImportError:
         pytest.skip("job_analysis not next to orchestrator")
-    InterviewPlan.model_validate(mocks.MockAnalysis().analyze("", "")["interview_plan"])
+    InterviewPlan.model_validate(fakes.FakeAnalysis().analyze("", "")["interview_plan"])
 
 
 def test_early_finish_still_produces_report():
-    g = build_graph(mock_agents())
+    g = build_graph(fake_agents())
     cfg = {"configurable": {"thread_id": "e"}}
     g.invoke({"session_id": "e", "cv_text": "cv", "job_description_text": "jd"}, cfg)
     g.invoke(Command(resume="one answer"), cfg)
@@ -85,19 +85,19 @@ class FlakyEval(Flaky):
         self.n += 1
         if self.n <= self.fail_times:
             raise TimeoutError("llm down")
-        return mocks.MockEvaluation().evaluate(q, a)
+        return fakes.FakeEvaluation().evaluate(q, a)
 
 
 def test_retry_recovers_transient_failure():
     ev = FlakyEval(fail_times=2)  # fails twice, succeeds on 3rd attempt
-    state, _ = run(build_graph(mock_agents(evaluation=ev)))
+    state, _ = run(build_graph(fake_agents(evaluation=ev)))
     assert state["status"] == "completed"
     assert state["history"][0]["evaluation"]["score"] is not None
     assert state["errors"] == []
 
 
 def test_evaluation_total_failure_falls_back():
-    state, _ = run(build_graph(mock_agents(evaluation=FlakyEval(fail_times=10**6))), "f")
+    state, _ = run(build_graph(fake_agents(evaluation=FlakyEval(fail_times=10**6))), "f")
     assert state["status"] == "completed"
     assert all(h["evaluation"]["evaluation_failed"] for h in state["history"])
     assert state["errors"] and state["errors"][0]["agent"] == "evaluation"
@@ -109,7 +109,7 @@ class BrokenInterview:
         return None
 
 def test_interview_failure_uses_fallback_questions():
-    state, n = run(build_graph(mock_agents(interview=BrokenInterview())), "i")
+    state, n = run(build_graph(fake_agents(interview=BrokenInterview())), "i")
     assert state["status"] == "completed"
     assert n == state["plan"]["total_questions"]
     assert all(h["question"]["id"].startswith("fallback") for h in state["history"])
@@ -120,7 +120,7 @@ class BrokenAnalysis:
 
 
 def test_analysis_failure_marks_session_failed():
-    g = build_graph(mock_agents(analysis=BrokenAnalysis()))
+    g = build_graph(fake_agents(analysis=BrokenAnalysis()))
     cfg = {"configurable": {"thread_id": "x"}}
     g.invoke({"session_id": "x", "cv_text": "cv", "job_description_text": "jd"}, cfg)
     s = g.get_state(cfg)
@@ -131,22 +131,22 @@ def test_report_and_learning_failures_fall_back():
     class Bad:
         def recommend(self, p): raise RuntimeError("x")
         def generate(self, p): raise RuntimeError("x")
-    state, _ = run(build_graph(mock_agents(learning=Bad(), report=Bad())), "r")
+    state, _ = run(build_graph(fake_agents(learning=Bad(), report=Bad())), "r")
     assert state["status"] == "completed"
     assert state["report"]["fallback"] and state["learning"]["fallback"]
 
 
 def test_adaptive_difficulty_uses_last_score():
-    plan = mocks.MockAnalysis().analyze("", "")["interview_plan"]
+    plan = fakes.FakeAnalysis().analyze("", "")["interview_plan"]
     h = [{"question": {"skill": "Python"}}]
-    easy = mocks.MockInterview().next_question(plan, h, 2.0)
-    hard = mocks.MockInterview().next_question(plan, h, 9.0)
+    easy = fakes.FakeInterview().next_question(plan, h, 2.0)
+    hard = fakes.FakeInterview().next_question(plan, h, 9.0)
     assert easy["difficulty"] == "easy" and hard["difficulty"] == "hard"
 
 
 def test_api_flow():
     from orchestrator import api
-    api._graph = build_graph(mock_agents())
+    api._graph = build_graph(fake_agents())
     c = TestClient(api.app)
     r = c.post("/sessions", data={"job_description": "jd", "cv_text": "cv"}).json()
     sid = r["session_id"]
@@ -164,7 +164,7 @@ def test_api_flow():
 def test_single_interview_endpoint_end_to_end():
     from orchestrator import api
 
-    api._graph = build_graph(mock_agents())
+    api._graph = build_graph(fake_agents())
     c = TestClient(api.app)
 
     r = c.post(
@@ -212,7 +212,7 @@ def test_learning_runs_after_report_and_receives_it():
         def recommend(self, p):
             seen["report"] = p["report"]
             return {"text": "t", "recommended_topics": []}
-    state, _ = run(build_graph(mock_agents(learning=SpyLearning())), "o")
+    state, _ = run(build_graph(fake_agents(learning=SpyLearning())), "o")
     assert "learning_plan" not in seen["report"]
     assert state["report"]["learning_plan"] == state["learning"]
     assert state["report"]["markdown"] == seen["report"]["markdown"].rstrip() + "\n\n## Learning plan\n\nt\n"
@@ -228,7 +228,7 @@ def test_llm_interview_writes_text_and_follows_plan():
         return schema(text=f"  Real question #{len(prompts)}?  ")
 
     state, n = run(
-        build_graph(mock_agents(interview=LLMInterview(generate=fake))),
+        build_graph(fake_agents(interview=LLMInterview(generate=fake))),
         "l",
     )
 
@@ -258,7 +258,7 @@ def test_llm_interview_writes_text_and_follows_plan():
 
 
 def test_adaptive_difficulty_is_cumulative():
-    plan = mocks.MockAnalysis().analyze("", "")["interview_plan"]
+    plan = fakes.FakeAnalysis().analyze("", "")["interview_plan"]
 
     history = [
         {
@@ -277,7 +277,7 @@ def test_adaptive_difficulty_is_cumulative():
         }
     ]
 
-    question = mocks.MockInterview().next_question(
+    question = fakes.FakeInterview().next_question(
         plan, history, 9
     )
 
@@ -285,7 +285,7 @@ def test_adaptive_difficulty_is_cumulative():
 
 
 def test_adaptive_difficulty_decreases_cumulatively():
-    plan = mocks.MockAnalysis().analyze("", "")["interview_plan"]
+    plan = fakes.FakeAnalysis().analyze("", "")["interview_plan"]
 
     history = [
         {
@@ -304,7 +304,7 @@ def test_adaptive_difficulty_decreases_cumulatively():
         }
     ]
 
-    question = mocks.MockInterview().next_question(
+    question = fakes.FakeInterview().next_question(
         plan, history, 2
     )
 
@@ -314,7 +314,7 @@ def test_adaptive_difficulty_decreases_cumulatively():
 def test_llm_interview_retries_when_question_is_duplicate():
     from orchestrator.agents.llm_interview import LLMInterview
 
-    plan = mocks.MockAnalysis().analyze("", "")["interview_plan"]
+    plan = fakes.FakeAnalysis().analyze("", "")["interview_plan"]
 
     history = [
         {
@@ -350,7 +350,7 @@ def test_llm_interview_retries_when_question_is_duplicate():
 def test_llm_interview_raises_error_after_three_duplicate_attempts():
     from orchestrator.agents.llm_interview import LLMInterview
 
-    plan = mocks.MockAnalysis().analyze("", "")["interview_plan"]
+    plan = fakes.FakeAnalysis().analyze("", "")["interview_plan"]
 
     history = [
         {
@@ -395,7 +395,7 @@ def test_follow_up_score_does_not_update_last_score():
             }
 
     state, _ = run(
-        build_graph(mock_agents(evaluation=DifferentScores())),
+        build_graph(fake_agents(evaluation=DifferentScores())),
         "follow-up-score-test",
     )
 
@@ -411,7 +411,7 @@ def test_follow_up_score_does_not_update_last_score():
 def test_llm_interview_uses_retrieved_context():
     from orchestrator.agents.llm_interview import LLMInterview
 
-    plan = mocks.MockAnalysis().analyze("", "")["interview_plan"]
+    plan = fakes.FakeAnalysis().analyze("", "")["interview_plan"]
     retrieved_contexts = []
     prompts = []
 
